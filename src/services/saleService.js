@@ -42,7 +42,11 @@ function saleService(repo) {
     });
   }
 
-  return { create };
+  function getDailyProfit(date) {
+    return repo.getDailyProfit(date);
+  }
+
+  return { create, getDailyProfit };
 }
 
 module.exports = { saleService };

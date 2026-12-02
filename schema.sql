@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS sale_items (
   product_id INTEGER NOT NULL,
   quantity INTEGER NOT NULL CHECK (quantity > 0),
   unit_price INTEGER NOT NULL CHECK (unit_price >= 0),
+  unit_cost INTEGER NOT NULL CHECK (unit_cost >= 0),
   subtotal INTEGER NOT NULL CHECK (subtotal >= 0),
   FOREIGN KEY (sale_id) REFERENCES sales(id),
   FOREIGN KEY (product_id) REFERENCES products(id)

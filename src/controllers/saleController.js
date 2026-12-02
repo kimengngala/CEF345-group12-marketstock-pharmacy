@@ -11,6 +11,22 @@ function saleController(service) {
         sale,
       });
     },
+    dailyProfit(req, res) {
+      const now = new Date();
+      const date =
+        req.query.date ||
+        [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0"),
+        ].join("-");
+      const report = service.getDailyProfit(date);
+
+      res.json({
+        date,
+        ...report,
+      });
+    },
   };
 }
 

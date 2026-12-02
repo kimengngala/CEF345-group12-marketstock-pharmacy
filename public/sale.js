@@ -4,6 +4,7 @@ const TOKEN_KEY = "marketstock_token";
 const loginSection = document.getElementById("login-section");
 const salesSection = document.getElementById("sales-section");
 const loginForm = document.getElementById("login-form");
+const loginButton = loginForm.querySelector('button[type="submit"]');
 const productList = document.getElementById("product-list");
 const message = document.getElementById("message");
 const confirmButton = document.getElementById("confirm-sale");
@@ -74,6 +75,8 @@ function showSales() {
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  loginButton.disabled = true;
+  loginButton.textContent = "Logging in...";
   showMessage("Logging in...");
 
   try {
@@ -92,6 +95,9 @@ loginForm.addEventListener("submit", async (event) => {
     showMessage("Login successful.");
   } catch (error) {
     showMessage(error.message, true);
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Login";
   }
 });
 
@@ -105,7 +111,7 @@ confirmButton.addEventListener("click", async () => {
   document.querySelectorAll(".product-check:checked").forEach((checkbox) => {
     const productId = Number(checkbox.value);
     const quantityInput = document.querySelector(
-      `.product-quantity[data-id="${productId}"]`
+      `.product-quantity[data-id="${productId}"]`,
     );
 
     selected.push({
@@ -152,11 +158,15 @@ confirmButton.addEventListener("click", async () => {
       <p>Total: ${sale.totalAmount} FCFA</p>
       <p>Payment: ${sale.paymentMethod}</p>
       <h4>Items</h4>
-      ${sale.items.map((item) => `
+      ${sale.items
+        .map(
+          (item) => `
         <p>Product ID: ${item.productId} |
         Quantity: ${item.quantity} |
         Subtotal: ${item.subtotal} FCFA</p>
-      `).join("")}
+      `,
+        )
+        .join("")}
     `;
 
     document.getElementById("receipt-section").hidden = false;

@@ -40,6 +40,7 @@ function saleRepository(db) {
           productId: product.id,
           quantity: item.quantity,
           unitPrice: product.sell_price,
+          unitCost: product.buy_price,
           subtotal,
         });
 
@@ -62,8 +63,8 @@ function saleRepository(db) {
 
       const insertItem = db.prepare(`
         INSERT INTO sale_items
-        (sale_id, product_id, quantity, unit_price, subtotal)
-        VALUES (?, ?, ?, ?, ?)
+        (sale_id, product_id, quantity, unit_price, unit_cost, subtotal)
+        VALUES (?, ?, ?, ?, ?, ?)
       `);
 
       for (const item of saleItems) {
@@ -72,6 +73,7 @@ function saleRepository(db) {
           item.productId,
           item.quantity,
           item.unitPrice,
+          item.unitCost,
           item.subtotal,
         );
       }
@@ -102,7 +104,22 @@ function saleRepository(db) {
     }
   }
 
-  return { createSale };
+  function getDailyProfit(date) {
+    return db
+      .prepare(
+        `
+      SELECT
+        COALESCE(SUM((si.unit_price - si.unit_cost) * si.quantity), 0) AS profit,
+        COALESCE(SUM(si.subtotal), 0) AS revenue
+      FROM sale_items si
+      JOIN sales s ON s.id = si.sale_id
+      WHERE date(s.created_at) = date(?)
+    `,
+      )
+      .get(date);
+  }
+
+  return { createSale, getDailyProfit };
 }
 
 module.exports = { saleRepository };
